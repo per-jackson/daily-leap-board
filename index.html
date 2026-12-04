@@ -370,6 +370,91 @@
     .hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
     .empty-tip { text-align: center; color: var(--text-light); font-size: 13px; padding: 18px 8px; }
 
+    /* Calendar */
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cal-month-label { font-size: 16px; font-weight: 700; }
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-weekdays { margin-bottom: 6px; }
+    .cal-weekday {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 4px 0;
+    }
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: default;
+      position: relative;
+    }
+    .cal-cell.in-month { color: var(--text); background: var(--surface-2); border-color: var(--border); cursor: pointer; }
+    .cal-cell.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .cal-cell.checked { background: var(--success-soft); border-color: rgba(22, 163, 74, 0.35); color: var(--success); font-weight: 700; }
+    .cal-cell.cloud-only { background: var(--primary-soft); border-color: rgba(37, 99, 235, 0.28); color: var(--primary); font-weight: 700; }
+    .cal-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--success);
+    }
+    .cal-cell.cloud-only .cal-dot { background: var(--primary); }
+    .cal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .cal-report {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 4px;
+    }
+    .cal-report h3 { margin: 0 0 8px; font-size: 14px; }
+    .cal-report p { margin: 0 0 6px; font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+    .cal-report ul { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--text); }
+    .cal-report li { margin-bottom: 4px; }
+    .cal-day-detail {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 24px;
+    }
+    .report-banner {
+      background: var(--accent-soft);
+      border: 1px solid rgba(234, 88, 12, 0.25);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .report-banner.show { display: block; }
+
     /* Bottom nav */
     .bottom-nav {
       position: fixed;
@@ -387,14 +472,17 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
+      padding: 0 2px;
+      min-width: 0;
+      flex: 1;
     }
 
     .nav-btn.active { color: var(--primary); }
@@ -497,7 +585,8 @@
             <div class="card-title" style="margin-bottom:2px;">云端进度同步</div>
             <div class="top-sub" id="cloudSyncStatus">打开页面时自动拉取 progress.json（与飞书同源）</div>
           </div>
-          <div style="display:flex; gap:8px; flex-shrink:0;">
+          <div style="display:flex; gap:8px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
+            <button type="button" class="mini-btn" id="openCalendarBtn">打开日历</button>
             <button type="button" class="mini-btn" id="reloginBtn">重新登录</button>
             <button type="button" class="mini-btn" id="syncCloudBtn">立即同步</button>
           </div>
@@ -631,6 +720,56 @@
       </div>
     </section>
 
+    <!-- TAB: 打卡日历 -->
+    <section class="tab-page" id="page-calendar">
+      <div class="card">
+        <div class="report-banner" id="monthlyReportBanner"></div>
+        <div class="cal-head">
+          <button type="button" class="mini-btn" id="calPrevBtn">上月</button>
+          <div class="cal-month-label" id="calMonthLabel">--</div>
+          <button type="button" class="mini-btn" id="calNextBtn">下月</button>
+        </div>
+        <div class="cal-weekdays">
+          <div class="cal-weekday">一</div>
+          <div class="cal-weekday">二</div>
+          <div class="cal-weekday">三</div>
+          <div class="cal-weekday">四</div>
+          <div class="cal-weekday">五</div>
+          <div class="cal-weekday">六</div>
+          <div class="cal-weekday">日</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-stats">
+          <div class="stat-box">
+            <div class="stat-num" id="calDaysCount">0</div>
+            <div class="stat-label">本月打卡</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="calRate">0%</div>
+            <div class="stat-label">打卡率</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="calHours">0h</div>
+            <div class="stat-label">投入时长</div>
+          </div>
+        </div>
+        <div class="cal-day-detail" id="calDayDetail">点选有标记的日期，查看当天复盘摘要。</div>
+        <p class="hint" style="margin-top:10px;margin-bottom:0;">
+          绿点 = 本地复盘打卡；蓝点 = 云端提醒/推送痕迹。每月 1 号自动生成「上月打卡报告」。
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">月度打卡报告</h2>
+          <button type="button" class="mini-btn" id="copyMonthReportBtn">复制报告</button>
+        </div>
+        <div id="monthlyReportBox" class="cal-report">
+          <p>打开本页或到次月 1 号后，会自动统计上月打卡。</p>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 4: 手机提醒设置与备份 -->
     <section class="tab-page" id="page-remind">
       <div class="card">
@@ -684,19 +823,23 @@
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="today" type="button">
       <span class="nav-dot"></span>
-      <span>今日提醒</span>
+      <span>今日</span>
     </button>
     <button class="nav-btn" data-tab="plan" type="button">
       <span class="nav-dot"></span>
-      <span>进度清单</span>
+      <span>进度</span>
+    </button>
+    <button class="nav-btn" data-tab="calendar" type="button">
+      <span class="nav-dot"></span>
+      <span>日历</span>
     </button>
     <button class="nav-btn" data-tab="review" type="button">
       <span class="nav-dot"></span>
-      <span>每日复盘</span>
+      <span>复盘</span>
     </button>
     <button class="nav-btn" data-tab="remind" type="button">
       <span class="nav-dot"></span>
-      <span>提醒设置</span>
+      <span>设置</span>
     </button>
   </nav>
 
@@ -1005,10 +1148,18 @@
       }
 
       var state = loadState();
+      if (!Array.isArray(state.reviews)) state.reviews = [];
+      if (!state.cloudCheckinDays || typeof state.cloudCheckinDays !== "object") state.cloudCheckinDays = {};
+      if (!Array.isArray(state.monthlyReports)) state.monthlyReports = [];
       var selectedHour = 1.5;
       var activeQuoteMode = currentQuoteMode();
       var quotePool = currentQuotePool();
       var quoteIdx = Math.floor(Date.now() / 86400000) % quotePool.length;
+      var calView = (function () {
+        var d = new Date();
+        return { year: d.getFullYear(), month: d.getMonth() }; // 0-based month
+      })();
+      var calSelectedDate = todayStr();
 
       function saveState() {
         try {
@@ -1097,6 +1248,26 @@
             if (metaMap[task.id].text) task.text = metaMap[task.id].text;
           });
         });
+        if (!state.cloudCheckinDays || typeof state.cloudCheckinDays !== "object") state.cloudCheckinDays = {};
+        (data.quote_history || []).forEach(function (q) {
+          if (!q || !q.date) return;
+          var mode = String(q.mode || "");
+          if (mode === "review" || mode === "checkin" || mode === "morning" || mode === "noon" || mode === "study") {
+            state.cloudCheckinDays[q.date] = true;
+          }
+        });
+        var pushes = data.last_pushes || {};
+        Object.keys(pushes).forEach(function (k) {
+          if (pushes[k]) state.cloudCheckinDays[String(pushes[k])] = true;
+        });
+        if (Array.isArray(data.monthly_reports)) {
+          data.monthly_reports.forEach(function (rep) {
+            if (!rep || !rep.month) return;
+            var idx = state.monthlyReports.findIndex(function (x) { return x.month === rep.month; });
+            if (idx >= 0) state.monthlyReports[idx] = rep;
+            else state.monthlyReports.push(rep);
+          });
+        }
         state.cloudSyncedAt = new Date().toISOString();
         saveState();
         return true;
@@ -1202,6 +1373,8 @@
             if (!applyProgressJson(data)) throw new Error("进度数据格式不对");
             renderTodayCard();
             renderPhases();
+            ensurePrevMonthReport();
+            renderCalendar();
             var when = new Date();
             var stamp =
               String(when.getHours()).padStart(2, "0") + ":" +
@@ -1426,6 +1599,7 @@
             saveState();
             renderTodayCard();
             renderReviews();
+            renderCalendar();
           });
           box.appendChild(div);
         });
@@ -1493,6 +1667,258 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
 
+      function pad2(n) { return String(n).padStart(2, "0"); }
+
+      function monthKey(year, monthIndex) {
+        return year + "-" + pad2(monthIndex + 1);
+      }
+
+      function daysInMonth(year, monthIndex) {
+        return new Date(year, monthIndex + 1, 0).getDate();
+      }
+
+      function getCheckinMap() {
+        var map = {};
+        Object.keys(state.cloudCheckinDays || {}).forEach(function (d) {
+          if (state.cloudCheckinDays[d]) map[d] = { cloud: true, local: false, hours: 0, outputs: [] };
+        });
+        (state.reviews || []).forEach(function (r) {
+          if (!r || !r.date) return;
+          if (!map[r.date]) map[r.date] = { cloud: false, local: false, hours: 0, outputs: [] };
+          map[r.date].local = true;
+          map[r.date].hours += Number(r.hours) || 0;
+          if (r.output && String(r.output).trim()) map[r.date].outputs.push(String(r.output).trim());
+        });
+        return map;
+      }
+
+      function collectMonthStats(year, monthIndex) {
+        var map = getCheckinMap();
+        var totalDays = daysInMonth(year, monthIndex);
+        var checkedDates = [];
+        var hours = 0;
+        var localDays = 0;
+        var cloudOnlyDays = 0;
+        var items = [];
+        for (var day = 1; day <= totalDays; day++) {
+          var ds = year + "-" + pad2(monthIndex + 1) + "-" + pad2(day);
+          var info = map[ds];
+          if (!info) continue;
+          checkedDates.push(ds);
+          hours += info.hours || 0;
+          if (info.local) localDays += 1;
+          else cloudOnlyDays += 1;
+          items.push({
+            date: ds,
+            local: !!info.local,
+            cloud: !!info.cloud,
+            hours: Math.round((info.hours || 0) * 10) / 10,
+            summary: (info.outputs && info.outputs[0]) || (info.local ? "已复盘" : "云端提醒痕迹")
+          });
+        }
+        var checked = checkedDates.length;
+        return {
+          month: monthKey(year, monthIndex),
+          year: year,
+          monthIndex: monthIndex,
+          totalDays: totalDays,
+          checkedDays: checked,
+          localDays: localDays,
+          cloudOnlyDays: cloudOnlyDays,
+          rate: totalDays ? Math.round((checked / totalDays) * 100) : 0,
+          hours: Math.round(hours * 10) / 10,
+          items: items
+        };
+      }
+
+      function buildMonthReportText(stats) {
+        var title = stats.month.replace("-", "年") + "月打卡报告";
+        var lines = [
+          title,
+          "",
+          "打卡天数：" + stats.checkedDays + " / " + stats.totalDays + "（打卡率 " + stats.rate + "%）",
+          "本地复盘：" + stats.localDays + " 天 · 云端痕迹：" + stats.cloudOnlyDays + " 天",
+          "累计投入：" + stats.hours + " 小时",
+          ""
+        ];
+        if (!stats.items.length) {
+          lines.push("本月暂无打卡记录。");
+        } else {
+          lines.push("明细：");
+          stats.items.forEach(function (it) {
+            var tag = it.local ? "复盘" : "云端";
+            lines.push("- " + it.date + " [" + tag + "]" + (it.hours ? " " + it.hours + "h" : "") + " " + it.summary);
+          });
+        }
+        return lines.join("\n");
+      }
+
+      function upsertMonthlyReport(stats, force) {
+        if (!Array.isArray(state.monthlyReports)) state.monthlyReports = [];
+        var existing = state.monthlyReports.find(function (x) { return x.month === stats.month; });
+        if (existing && !force) return existing;
+        var report = {
+          month: stats.month,
+          generatedAt: new Date().toISOString(),
+          totalDays: stats.totalDays,
+          checkedDays: stats.checkedDays,
+          localDays: stats.localDays,
+          cloudOnlyDays: stats.cloudOnlyDays,
+          rate: stats.rate,
+          hours: stats.hours,
+          items: stats.items,
+          text: buildMonthReportText(stats)
+        };
+        if (existing) {
+          var idx = state.monthlyReports.findIndex(function (x) { return x.month === stats.month; });
+          state.monthlyReports[idx] = report;
+        } else {
+          state.monthlyReports.unshift(report);
+        }
+        saveState();
+        return report;
+      }
+
+      function ensurePrevMonthReport() {
+        var now = new Date();
+        // 进入新月后（含 1 号）：若上月报告尚未固化，则自动统计生成
+        var y = now.getFullYear();
+        var m = now.getMonth() - 1;
+        if (m < 0) { m = 11; y -= 1; }
+        var key = monthKey(y, m);
+        var existing = (state.monthlyReports || []).find(function (x) { return x.month === key; });
+        if (existing) return existing;
+        return upsertMonthlyReport(collectMonthStats(y, m), false);
+      }
+
+      function getReportForView() {
+        var key = monthKey(calView.year, calView.month);
+        var now = new Date();
+        var viewIsPast =
+          calView.year < now.getFullYear() ||
+          (calView.year === now.getFullYear() && calView.month < now.getMonth());
+        var existing = (state.monthlyReports || []).find(function (x) { return x.month === key; });
+        if (existing) return existing;
+        if (viewIsPast) return upsertMonthlyReport(collectMonthStats(calView.year, calView.month), false);
+        // 当前月：展示实时草稿，不落盘为正式月报
+        var stats = collectMonthStats(calView.year, calView.month);
+        return {
+          month: stats.month,
+          draft: true,
+          generatedAt: new Date().toISOString(),
+          totalDays: stats.totalDays,
+          checkedDays: stats.checkedDays,
+          localDays: stats.localDays,
+          cloudOnlyDays: stats.cloudOnlyDays,
+          rate: stats.rate,
+          hours: stats.hours,
+          items: stats.items,
+          text: buildMonthReportText(stats) + "\n\n（本月进行中，次月 1 号会固化为正式月报）"
+        };
+      }
+
+      function renderMonthlyReportBox() {
+        var report = getReportForView();
+        var box = document.getElementById("monthlyReportBox");
+        var banner = document.getElementById("monthlyReportBanner");
+        if (!box) return report;
+        var title = report.draft ? (report.month + " 实时统计") : (report.month + " 打卡报告");
+        var list = (report.items || []).slice(0, 12).map(function (it) {
+          return "<li>" + escapeHtml(it.date) + " · " + escapeHtml(it.summary) + "</li>";
+        }).join("");
+        if ((report.items || []).length > 12) {
+          list += "<li>…共 " + report.items.length + " 天，点「复制报告」看全文</li>";
+        }
+        box.innerHTML =
+          "<h3>" + escapeHtml(title) + "</h3>" +
+          "<p>打卡 <strong>" + report.checkedDays + "/" + report.totalDays + "</strong> 天（" + report.rate + "%）；" +
+          "复盘 " + (report.localDays || 0) + " 天；云端痕迹 " + (report.cloudOnlyDays || 0) + " 天；投入 <strong>" + report.hours + "h</strong></p>" +
+          (list ? "<ul>" + list + "</ul>" : "<p>暂无明细。</p>");
+
+        var fresh = ensurePrevMonthReport();
+        if (banner) {
+          if (fresh && !report.draft && fresh.month === report.month && fresh.generatedAt) {
+            banner.textContent = "已生成 " + fresh.month + " 月打卡报告：打卡 " + fresh.checkedDays + " 天 / 投入 " + fresh.hours + "h。";
+            banner.classList.add("show");
+          } else if (fresh && new Date().getDate() === 1) {
+            banner.textContent = "今天是 1 号：已为你统计上月（" + fresh.month + "）打卡报告。";
+            banner.classList.add("show");
+          } else {
+            banner.classList.remove("show");
+          }
+        }
+        return report;
+      }
+
+      function renderCalendar() {
+        var label = document.getElementById("calMonthLabel");
+        var grid = document.getElementById("calGrid");
+        if (!label || !grid) return;
+        label.textContent = calView.year + " 年 " + (calView.month + 1) + " 月";
+        var map = getCheckinMap();
+        var stats = collectMonthStats(calView.year, calView.month);
+        document.getElementById("calDaysCount").textContent = String(stats.checkedDays);
+        document.getElementById("calRate").textContent = stats.rate + "%";
+        document.getElementById("calHours").textContent = stats.hours + "h";
+
+        var first = new Date(calView.year, calView.month, 1);
+        // Monday-first: JS getDay() Sun=0 → convert to Mon=0
+        var startPad = (first.getDay() + 6) % 7;
+        var totalDays = daysInMonth(calView.year, calView.month);
+        var today = todayStr();
+        grid.innerHTML = "";
+
+        for (var i = 0; i < startPad; i++) {
+          var empty = document.createElement("div");
+          empty.className = "cal-cell";
+          grid.appendChild(empty);
+        }
+        for (var day = 1; day <= totalDays; day++) {
+          var ds = calView.year + "-" + pad2(calView.month + 1) + "-" + pad2(day);
+          var cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cal-cell in-month";
+          if (ds === today) cell.classList.add("today");
+          var info = map[ds];
+          if (info && info.local) cell.classList.add("checked");
+          else if (info && info.cloud) cell.classList.add("cloud-only");
+          cell.innerHTML = "<span>" + day + "</span>" + (info ? '<span class="cal-dot"></span>' : "");
+          cell.setAttribute("data-date", ds);
+          cell.addEventListener("click", (function (dateStr) {
+            return function () {
+              calSelectedDate = dateStr;
+              renderCalDayDetail(dateStr);
+            };
+          })(ds));
+          grid.appendChild(cell);
+        }
+        renderCalDayDetail(calSelectedDate);
+        renderMonthlyReportBox();
+      }
+
+      function renderCalDayDetail(dateStr) {
+        var el = document.getElementById("calDayDetail");
+        if (!el) return;
+        var map = getCheckinMap();
+        var info = map[dateStr];
+        var reviews = (state.reviews || []).filter(function (r) { return r.date === dateStr; });
+        if (!info && !reviews.length) {
+          el.textContent = dateStr + "：未打卡。";
+          return;
+        }
+        var parts = [dateStr + "："];
+        if (info && info.local) parts.push("本地复盘 " + (info.hours || 0) + "h");
+        if (info && info.cloud && !info.local) parts.push("仅有云端提醒/推送痕迹");
+        if (info && info.cloud && info.local) parts.push("（含云端痕迹）");
+        if (reviews.length) {
+          reviews.forEach(function (r) {
+            parts.push("\n· [" + (r.type || "复盘") + "] " + (r.output || "（无正文）"));
+            if (r.nextStep) parts.push("\n  明日待学：" + r.nextStep);
+          });
+        }
+        el.textContent = parts.join(" ");
+      }
+
       function switchTab(tab) {
         document.querySelectorAll(".nav-btn").forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-tab") === tab);
@@ -1500,10 +1926,13 @@
         document.querySelectorAll(".tab-page").forEach(function (p) {
           p.classList.toggle("active", p.id === "page-" + tab);
         });
+        if (tab === "calendar") {
+          ensurePrevMonthReport();
+          renderCalendar();
+        }
         window.scrollTo({ top: 0, behavior: "instant" });
       }
 
-      function pad2(n) { return String(n).padStart(2, "0"); }
       function fmtIcs(dateObj, hh, mm) {
         return dateObj.getFullYear() + pad2(dateObj.getMonth() + 1) + pad2(dateObj.getDate()) + "T" + pad2(hh) + pad2(mm) + "00";
       }
@@ -1561,6 +1990,39 @@
       document.querySelectorAll(".nav-btn").forEach(function (btn) {
         btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
       });
+
+      var openCalBtn = document.getElementById("openCalendarBtn");
+      if (openCalBtn) {
+        openCalBtn.addEventListener("click", function () { switchTab("calendar"); });
+      }
+      var calPrevBtn = document.getElementById("calPrevBtn");
+      var calNextBtn = document.getElementById("calNextBtn");
+      if (calPrevBtn) {
+        calPrevBtn.addEventListener("click", function () {
+          calView.month -= 1;
+          if (calView.month < 0) { calView.month = 11; calView.year -= 1; }
+          renderCalendar();
+        });
+      }
+      if (calNextBtn) {
+        calNextBtn.addEventListener("click", function () {
+          calView.month += 1;
+          if (calView.month > 11) { calView.month = 0; calView.year += 1; }
+          renderCalendar();
+        });
+      }
+      var copyMonthReportBtn = document.getElementById("copyMonthReportBtn");
+      if (copyMonthReportBtn) {
+        copyMonthReportBtn.addEventListener("click", function () {
+          var report = getReportForView();
+          var text = report.text || buildMonthReportText(report);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { showToast("已复制月度打卡报告"); });
+          } else {
+            showToast("当前浏览器不支持一键复制");
+          }
+        });
+      }
 
       document.getElementById("nextQuoteBtn").addEventListener("click", function () {
         var mode = currentQuoteMode();
@@ -1632,6 +2094,7 @@
         document.getElementById("revNext").value = "";
         renderTodayCard();
         renderReviews();
+        renderCalendar();
         showToast("已保存！首页今日提醒与复盘已更新");
       });
 
@@ -1666,6 +2129,7 @@
             renderTodayCard();
             renderPhases();
             renderReviews();
+            renderCalendar();
             showToast("恢复成功");
           } catch (err) {
             showToast("文件格式错误");
@@ -1718,8 +2182,15 @@
       renderTodayCard();
       renderPhases();
       renderReviews();
+      ensurePrevMonthReport();
+      renderCalendar();
       ensureBoardAuth().then(function (ok) {
-        if (ok) syncFromCloud(false);
+        if (ok) {
+          syncFromCloud(false).then(function () {
+            ensurePrevMonthReport();
+            renderCalendar();
+          }).catch(function () {});
+        }
       });
     })();
   </script>
