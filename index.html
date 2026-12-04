@@ -407,7 +407,7 @@
       cursor: default;
       position: relative;
     }
-    .cal-cell.in-month { color: var(--text); background: var(--surface-2); border-color: var(--border); cursor: pointer; }
+    .cal-cell.in-month { color: var(--text); background: var(--surface-2); border-color: var(--border); cursor: pointer; border-radius: 14px; }
     .cal-cell.today { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
     .cal-cell.checked { background: var(--success-soft); border-color: rgba(22, 163, 74, 0.35); color: var(--success); font-weight: 700; }
     .cal-cell.cloud-only { background: var(--primary-soft); border-color: rgba(37, 99, 235, 0.28); color: var(--primary); font-weight: 700; }
@@ -422,17 +422,6 @@
       gap: 8px;
       margin: 12px 0;
     }
-    .cal-report {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 4px;
-    }
-    .cal-report h3 { margin: 0 0 8px; font-size: 14px; }
-    .cal-report p { margin: 0 0 6px; font-size: 13px; color: var(--text-muted); line-height: 1.55; }
-    .cal-report ul { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--text); }
-    .cal-report li { margin-bottom: 4px; }
     .cal-day-detail {
       margin-top: 10px;
       padding-top: 10px;
@@ -444,9 +433,9 @@
       min-height: 24px;
     }
     .report-banner {
-      background: var(--accent-soft);
-      border: 1px solid rgba(234, 88, 12, 0.25);
-      color: var(--accent);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(249, 115, 22, 0.12));
+      border: 1px solid rgba(14, 165, 233, 0.28);
+      color: #38bdf8;
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 13px;
@@ -454,6 +443,155 @@
       display: none;
     }
     .report-banner.show { display: block; }
+
+    /* Monthly report card with decorative ears */
+    .report-card {
+      position: relative;
+      overflow: visible;
+      margin-top: 18px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background:
+        radial-gradient(120% 80% at 0% 0%, rgba(14, 165, 233, 0.16), transparent 55%),
+        radial-gradient(100% 70% at 100% 0%, rgba(249, 115, 22, 0.14), transparent 50%),
+        var(--surface);
+      box-shadow: 0 10px 28px rgba(2, 8, 23, 0.18);
+    }
+    .report-ears {
+      position: absolute;
+      top: -14px;
+      left: 0;
+      right: 0;
+      height: 18px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .report-ear {
+      position: absolute;
+      top: 0;
+      width: 34px;
+      height: 22px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 70%, #0284c7 100%);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      border-bottom: none;
+      border-radius: 16px 16px 6px 6px;
+      box-shadow: 0 4px 10px rgba(14, 165, 233, 0.28);
+    }
+    .report-ear::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      transform: translateX(-50%);
+    }
+    .report-ear.left { left: 22px; transform: rotate(-8deg); }
+    .report-ear.right {
+      right: 22px;
+      transform: rotate(8deg);
+      background: linear-gradient(180deg, #fb923c 0%, #f97316 70%, #ea580c 100%);
+      border-color: rgba(253, 186, 116, 0.55);
+      box-shadow: 0 4px 10px rgba(249, 115, 22, 0.28);
+    }
+    .report-ear.right::after { background: rgba(255, 255, 255, 0.5); }
+    .report-card .card-head {
+      margin-top: 4px;
+      padding-top: 2px;
+    }
+    .report-card .card-title {
+      background: linear-gradient(90deg, #38bdf8, #fb923c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .report-copy-btn {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(249, 115, 22, 0.16)) !important;
+      border: 1px solid rgba(56, 189, 248, 0.35) !important;
+      color: #7dd3fc !important;
+    }
+    .cal-report {
+      position: relative;
+      background:
+        linear-gradient(160deg, rgba(14, 165, 233, 0.10), rgba(15, 23, 42, 0.2) 40%, rgba(249, 115, 22, 0.08)),
+        var(--surface-2);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .cal-report::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #38bdf8, #fb923c);
+      border-radius: 4px 0 0 4px;
+    }
+    .cal-report h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+    }
+    .cal-report-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cal-metric {
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .cal-metric .k {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .cal-metric .v {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cal-metric.m-check { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.10); }
+    .cal-metric.m-check .v { color: #4ade80; }
+    .cal-metric.m-local { border-color: rgba(56, 189, 248, 0.35); background: rgba(14, 165, 233, 0.10); }
+    .cal-metric.m-local .v { color: #38bdf8; }
+    .cal-metric.m-cloud { border-color: rgba(167, 139, 250, 0.35); background: rgba(139, 92, 246, 0.10); }
+    .cal-metric.m-cloud .v { color: #c4b5fd; }
+    .cal-metric.m-hours { border-color: rgba(249, 115, 22, 0.35); background: rgba(249, 115, 22, 0.10); }
+    .cal-metric.m-hours .v { color: #fb923c; }
+    .cal-report p { margin: 0 0 6px; font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+    .cal-report ul {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .cal-report li {
+      margin-bottom: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid var(--border);
+    }
+    .cal-report li::before {
+      content: "";
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-right: 8px;
+      background: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+      vertical-align: middle;
+    }
+    .cal-report li.local::before { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18); }
 
     /* Bottom nav */
     .bottom-nav {
@@ -464,7 +602,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       z-index: 50;
     }
 
@@ -759,10 +897,14 @@
         </p>
       </div>
 
-      <div class="card">
+      <div class="card report-card">
+        <div class="report-ears" aria-hidden="true">
+          <span class="report-ear left"></span>
+          <span class="report-ear right"></span>
+        </div>
         <div class="card-head">
           <h2 class="card-title">月度打卡报告</h2>
-          <button type="button" class="mini-btn" id="copyMonthReportBtn">复制报告</button>
+          <button type="button" class="mini-btn report-copy-btn" id="copyMonthReportBtn">复制报告</button>
         </div>
         <div id="monthlyReportBox" class="cal-report">
           <p>打开本页或到次月 1 号后，会自动统计上月打卡。</p>
@@ -1824,15 +1966,24 @@
         if (!box) return report;
         var title = report.draft ? (report.month + " 实时统计") : (report.month + " 打卡报告");
         var list = (report.items || []).slice(0, 12).map(function (it) {
-          return "<li>" + escapeHtml(it.date) + " · " + escapeHtml(it.summary) + "</li>";
+          return '<li class="' + (it.local ? "local" : "cloud") + '">' +
+            escapeHtml(it.date) + " · " + escapeHtml(it.summary) + "</li>";
         }).join("");
         if ((report.items || []).length > 12) {
           list += "<li>…共 " + report.items.length + " 天，点「复制报告」看全文</li>";
         }
         box.innerHTML =
           "<h3>" + escapeHtml(title) + "</h3>" +
-          "<p>打卡 <strong>" + report.checkedDays + "/" + report.totalDays + "</strong> 天（" + report.rate + "%）；" +
-          "复盘 " + (report.localDays || 0) + " 天；云端痕迹 " + (report.cloudOnlyDays || 0) + " 天；投入 <strong>" + report.hours + "h</strong></p>" +
+          '<div class="cal-report-metrics">' +
+            '<div class="cal-metric m-check"><span class="k">打卡天数</span><span class="v">' +
+              report.checkedDays + "/" + report.totalDays + "（" + report.rate + "%）</span></div>" +
+            '<div class="cal-metric m-local"><span class="k">本地复盘</span><span class="v">' +
+              (report.localDays || 0) + " 天</span></div>" +
+            '<div class="cal-metric m-cloud"><span class="k">云端痕迹</span><span class="v">' +
+              (report.cloudOnlyDays || 0) + " 天</span></div>" +
+            '<div class="cal-metric m-hours"><span class="k">投入时长</span><span class="v">' +
+              report.hours + "h</span></div>" +
+          "</div>" +
           (list ? "<ul>" + list + "</ul>" : "<p>暂无明细。</p>");
 
         var fresh = ensurePrevMonthReport();
