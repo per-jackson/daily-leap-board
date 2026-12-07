@@ -1219,13 +1219,13 @@
         {
           id: "p1",
           title: "阶段一：单机脚本 → 分布式工程化",
-          period: "进行中 · 当前第 3 步 Ray/解码压测",
+          period: "进行中 · 当前第 4 步 Parquet/DuckDB/Lance",
           collapsed: false,
           tasks: [
             { id: "t1", text: "将 qc_pusht.py 封装为可配置 CLI 工具 + JSON/HTML 结构化报告", tags: ["已完成", "作品集"], key: true, done: true },
             { id: "t2", text: "补齐 ROS2 Bag / MCAP 多模态格式解析与时间戳同步校验", tags: ["已完成", "具身/智驾"], key: true, done: true },
-            { id: "t3", text: "引入 Ray Data 跑并发视频解码与清洗，测出吞吐提升指标", tags: ["当前", "核心壁垒"], key: true, done: false },
-            { id: "t4", text: "掌握 Parquet / DuckDB / Lance 列式多模态存储检索", tags: ["数据工程"], key: false, done: false },
+            { id: "t3", text: "引入 Ray Data 跑并发视频解码与清洗，测出吞吐提升指标", tags: ["已完成", "核心壁垒"], key: true, done: true },
+            { id: "t4", text: "掌握 Parquet / DuckDB / Lance 列式多模态存储检索", tags: ["当前", "数据工程"], key: false, done: false },
             { id: "t5", text: "收口 GitHub 作品集 V1（架构图 + 压测表 + 复现脚本）", tags: ["里程碑", "作品集"], key: true, done: false }
           ]
         },
@@ -1259,7 +1259,7 @@
           id: "p_side",
           title: "弱线：算法题 + SQL（不抢主线）",
           period: "边角时间 · 春招前完成最小包",
-          collapsed: true,
+          collapsed: false,
           tasks: [
             { id: "t16", text: "LeetCode 最小包（Python Easy–Medium ≈50 题，边角时间，不占主线 2.5h）", tags: ["弱线", "面试"], key: false, done: false },
             { id: "t17", text: "SQL 基础（JOIN/窗口/去重/NULL/聚合；优先于盲目加刷题量）", tags: ["弱线", "SQL"], key: false, done: false }
@@ -1375,6 +1375,40 @@
         if (el) el.textContent = text;
       }
 
+      function ensurePhasesFromDefault() {
+        if (!Array.isArray(state.phases)) state.phases = [];
+        var byId = {};
+        state.phases.forEach(function (p) {
+          if (p && p.id) byId[p.id] = p;
+        });
+        DEFAULT_PHASES.forEach(function (def, idx) {
+          var phase = byId[def.id];
+          if (!phase) {
+            phase = JSON.parse(JSON.stringify(def));
+            state.phases.splice(Math.min(idx, state.phases.length), 0, phase);
+            byId[def.id] = phase;
+            return;
+          }
+          if (def.title) phase.title = def.title;
+          if (def.period) phase.period = def.period;
+          if (!Array.isArray(phase.tasks)) phase.tasks = [];
+          var taskById = {};
+          phase.tasks.forEach(function (t) {
+            if (t && t.id) taskById[t.id] = t;
+          });
+          def.tasks.forEach(function (dt, tIdx) {
+            var task = taskById[dt.id];
+            if (!task) {
+              phase.tasks.splice(Math.min(tIdx, phase.tasks.length), 0, JSON.parse(JSON.stringify(dt)));
+              return;
+            }
+            if (dt.text) task.text = dt.text;
+            if (dt.tags) task.tags = dt.tags.slice();
+            if (typeof dt.key === "boolean") task.key = dt.key;
+          });
+        });
+      }
+
       function applyProgressJson(data) {
         if (!data || !Array.isArray(data.tasks)) return false;
         if (data.spring_recruit_date) {
@@ -1384,6 +1418,7 @@
         if (data.today_topic && String(data.today_topic).trim()) {
           state.customTodayTopic = String(data.today_topic).trim();
         }
+        ensurePhasesFromDefault();
         var metaMap = {};
         data.tasks.forEach(function (t) {
           if (t && t.id) {
@@ -2340,6 +2375,8 @@
         });
       }
 
+      ensurePhasesFromDefault();
+      saveState();
       renderTodayCard();
       renderPhases();
       renderReviews();
@@ -2348,6 +2385,7 @@
       ensureBoardAuth().then(function (ok) {
         if (ok) {
           syncFromCloud(false).then(function () {
+            saveState();
             ensurePrevMonthReport();
             renderCalendar();
           }).catch(function () {});
