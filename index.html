@@ -1455,6 +1455,28 @@
             else state.monthlyReports.push(rep);
           });
         }
+        // 云端 daily_reviews → 日历 / 复盘列表（按 id 或同日同类型覆盖）
+        if (!Array.isArray(state.reviews)) state.reviews = [];
+        if (Array.isArray(data.daily_reviews)) {
+          data.daily_reviews.forEach(function (rep) {
+            if (!rep || !rep.date) return;
+            var item = {
+              id: rep.id || ("r_" + rep.date),
+              date: String(rep.date),
+              type: rep.type || "每日复盘",
+              hours: Number(rep.hours) || 0,
+              output: rep.output ? String(rep.output) : "",
+              blocker: rep.blocker ? String(rep.blocker) : "",
+              nextStep: rep.nextStep ? String(rep.nextStep) : ""
+            };
+            var idx = state.reviews.findIndex(function (x) {
+              return x && (x.id === item.id || (x.date === item.date && String(x.type || "") === item.type));
+            });
+            if (idx >= 0) state.reviews[idx] = Object.assign({}, state.reviews[idx], item);
+            else state.reviews.unshift(item);
+            state.cloudCheckinDays[item.date] = true;
+          });
+        }
         state.cloudSyncedAt = new Date().toISOString();
         saveState();
         return true;
