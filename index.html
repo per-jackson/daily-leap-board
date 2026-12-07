@@ -1219,12 +1219,12 @@
         {
           id: "p1",
           title: "阶段一：单机脚本 → 分布式工程化",
-          period: "进行中 · 当前第 2 步 MCAP",
+          period: "进行中 · 当前第 3 步 Ray/解码压测",
           collapsed: false,
           tasks: [
             { id: "t1", text: "将 qc_pusht.py 封装为可配置 CLI 工具 + JSON/HTML 结构化报告", tags: ["已完成", "作品集"], key: true, done: true },
-            { id: "t2", text: "补齐 ROS2 Bag / MCAP 多模态格式解析与时间戳同步校验", tags: ["当前", "具身/智驾"], key: true, done: false },
-            { id: "t3", text: "引入 Ray Data 跑并发视频解码与清洗，测出吞吐提升指标", tags: ["核心壁垒"], key: true, done: false },
+            { id: "t2", text: "补齐 ROS2 Bag / MCAP 多模态格式解析与时间戳同步校验", tags: ["已完成", "具身/智驾"], key: true, done: true },
+            { id: "t3", text: "引入 Ray Data 跑并发视频解码与清洗，测出吞吐提升指标", tags: ["当前", "核心壁垒"], key: true, done: false },
             { id: "t4", text: "掌握 Parquet / DuckDB / Lance 列式多模态存储检索", tags: ["数据工程"], key: false, done: false },
             { id: "t5", text: "收口 GitHub 作品集 V1（架构图 + 压测表 + 复现脚本）", tags: ["里程碑", "作品集"], key: true, done: false }
           ]
@@ -1253,6 +1253,16 @@
             { id: "t13", text: "攻克高频工程面试题（并发/PyAV/标定同步/Ray/去重血缘）", tags: ["面试"], key: true, done: false },
             { id: "t14", text: "第一梯队投递：深圳智驾数据闭环 & 大厂多模态团队", tags: ["第一梯队"], key: true, done: false },
             { id: "t15", text: "第二梯队冲刺：深圳/一线头部具身数据与平台厂", tags: ["冲刺Offer"], key: true, done: false }
+          ]
+        },
+        {
+          id: "p_side",
+          title: "弱线：算法题 + SQL（不抢主线）",
+          period: "边角时间 · 春招前完成最小包",
+          collapsed: true,
+          tasks: [
+            { id: "t16", text: "LeetCode 最小包（Python Easy–Medium ≈50 题，边角时间，不占主线 2.5h）", tags: ["弱线", "面试"], key: false, done: false },
+            { id: "t17", text: "SQL 基础（JOIN/窗口/去重/NULL/聚合；优先于盲目加刷题量）", tags: ["弱线", "SQL"], key: false, done: false }
           ]
         }
       ];
