@@ -1,7 +1,7 @@
 {
-  "name": "Daily Leap Board",
-  "short_name": "Daily Leap",
-  "description": "AI data closed-loop study tracker: progress, daily review, and reminders",
+  "name": "AI数据闭环 · 每日跃迁",
+  "short_name": "每日跃迁",
+  "description": "3个月AI数据闭环学习进度表、每日复盘与提醒工具",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
