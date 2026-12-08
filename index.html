@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="每日跃迁" />
+  <meta name="apple-mobile-web-app-title" content="Daily Leap" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <title>AI 数据闭环 · 每日提醒与复盘</title>
+  <title>Daily Leap Board</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -697,11 +697,11 @@
 <body>
   <div class="auth-gate" id="authGate" aria-hidden="true">
     <div class="auth-card">
-      <h2>看板访问验证</h2>
-      <p id="authHint">输入密码后进入。有效期内本机免重复登录。</p>
-      <input type="password" id="authPassword" placeholder="访问密码" autocomplete="current-password" />
+      <h2>Board Access</h2>
+      <p id="authHint">Enter the password to continue. No re-login on this device until the session expires.</p>
+      <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password" />
       <div class="auth-error" id="authError"></div>
-      <button type="button" class="btn btn-primary" id="authSubmitBtn" style="width:100%;">进入看板</button>
+      <button type="button" class="btn btn-primary" id="authSubmitBtn" style="width:100%;">Enter</button>
       <div class="auth-meta" id="authMeta"></div>
     </div>
   </div>
@@ -709,7 +709,7 @@
   <div class="container">
     <div class="top-bar">
       <div>
-        <h1 class="top-title">AI 数据闭环 · 每日提醒</h1>
+        <h1 class="top-title">Daily Leap Board</h1>
         <div class="top-sub" id="todayLabel">--</div>
       </div>
       <div class="countdown-pill" id="countdownPill">距春招 -- 天</div>
@@ -1568,7 +1568,7 @@
         gate.setAttribute("aria-hidden", "false");
         document.getElementById("authError").textContent = msg || "";
         document.getElementById("authMeta").textContent =
-          "有效期 " + (boardAuth.validityHours || 72) + " 小时；到期后需重新输入密码";
+          "Valid for " + (boardAuth.validityHours || 72) + " hours; re-enter password after expiry";
         setTimeout(function () {
           var input = document.getElementById("authPassword");
           if (input) input.focus();
