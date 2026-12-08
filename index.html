@@ -1219,21 +1219,35 @@
         {
           id: "p1",
           title: "阶段一：单机脚本 → 分布式工程化",
-          period: "进行中 · 当前第 4 步 Parquet/DuckDB/Lance",
-          collapsed: false,
+          period: "已完成 · Portfolio V1（2026-12）",
+          collapsed: true,
           tasks: [
             { id: "t1", text: "将 qc_pusht.py 封装为可配置 CLI 工具 + JSON/HTML 结构化报告", tags: ["已完成", "作品集"], key: true, done: true },
             { id: "t2", text: "补齐 ROS2 Bag / MCAP 多模态格式解析与时间戳同步校验", tags: ["已完成", "具身/智驾"], key: true, done: true },
             { id: "t3", text: "引入 Ray Data 跑并发视频解码与清洗，测出吞吐提升指标", tags: ["已完成", "核心壁垒"], key: true, done: true },
-            { id: "t4", text: "掌握 Parquet / DuckDB / Lance 列式多模态存储检索", tags: ["当前", "数据工程"], key: false, done: false },
-            { id: "t5", text: "收口 GitHub 作品集 V1（架构图 + 压测表 + 复现脚本）", tags: ["里程碑", "作品集"], key: true, done: false }
+            { id: "t4", text: "掌握 Parquet / DuckDB / Lance 列式多模态存储检索", tags: ["已完成", "数据工程"], key: false, done: true },
+            { id: "t5", text: "收口 GitHub 作品集 V1（架构图 + 压测表 + 复现脚本）", tags: ["已完成", "作品集"], key: true, done: true }
+          ]
+        },
+        {
+          id: "p_av",
+          title: "冲刺线：智驾数据补强 + 深城交投递",
+          period: "进行中 · 当前 A1 · 阶段二暂缓",
+          collapsed: false,
+          tasks: [
+            { id: "t18", text: "A1：把 mcap_sync 讲成车端多传感器同步质检（口述+能跑）", tags: ["当前", "智驾"], key: true, done: false },
+            { id: "t19", text: "A2：rosbag 与 MCAP 关系；读小包或写清等价路径", tags: ["智驾"], key: true, done: false },
+            { id: "t20", text: "B：点云读帧 + 与相机时间最近邻（脚本+JSON偏差）", tags: ["智驾", "点云"], key: true, done: false },
+            { id: "t21", text: "C：标定与数据质量一页笔记（内参/外参/时间外参）", tags: ["智驾"], key: false, done: false },
+            { id: "t22", text: "D：采标质控规则 v0 + Corner Case 与现有质检对应", tags: ["智驾", "质控"], key: true, done: false },
+            { id: "t23", text: "E：深城交数据闭环岗对口简历 + 投递/面试（可演示作品）", tags: ["投递"], key: true, done: false }
           ]
         },
         {
           id: "p2",
           title: "阶段二：数据治理 + VLM 打标 + 评测闭环",
-          period: "2027.01",
-          collapsed: false,
+          period: "暂缓 · 原计划 2027.01",
+          collapsed: true,
           tasks: [
             { id: "t6", text: "MinIO (S3) + PostgreSQL 搭轻量多模态数据资产目录", tags: ["平台能力"], key: true, done: false },
             { id: "t7", text: "实现数据版本管理与血缘追踪（原始→清洗→训练子集）", tags: ["可复现"], key: false, done: false },
