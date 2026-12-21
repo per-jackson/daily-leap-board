@@ -1232,15 +1232,17 @@
         {
           id: "p_av",
           title: "冲刺线：智驾数据补强 + 深城交投递",
-          period: "进行中 · 当前 A1 · 阶段二暂缓",
+          period: "进行中 · 当前 M1 · 阶段二暂缓",
           collapsed: false,
           tasks: [
-            { id: "t18", text: "A1：把 mcap_sync 讲成车端多传感器同步质检（口述+能跑）", tags: ["当前", "智驾"], key: true, done: false },
-            { id: "t19", text: "A2：rosbag 与 MCAP 关系；读小包或写清等价路径", tags: ["智驾"], key: true, done: false },
+            { id: "t24", text: "M1：apps/data_qc 跑通 KITTI 叠图 PNG + oxts 速度/0.89m + 第 0 帧 2D 检测统一输出", tags: ["当前", "智驾"], key: true, done: false },
+            { id: "t18", text: "M2-A1：对着 M1 JSON 和 RoadData 报告脱稿口述多传感器同步质检", tags: ["智驾"], key: true, done: false },
+            { id: "t19", text: "M2-A2：补 AI_data/docs/av/rosbag与mcap.md + 整车标定 8 步口述", tags: ["智驾"], key: true, done: false },
+            { id: "t25", text: "M3：带 2D 标注智驾小子集版本血缘 + GPU 洗前/洗后微调 mAP 对照", tags: ["智驾", "闭环"], key: true, done: false },
+            { id: "t23", text: "M4：深城交智驾数据闭环岗对口简历 + 投递/面试（附 M1–M3 产物）", tags: ["投递"], key: true, done: false },
             { id: "t20", text: "B：点云读帧 + 与相机时间最近邻（脚本+JSON偏差）", tags: ["智驾", "点云"], key: true, done: false },
             { id: "t21", text: "C：标定与数据质量一页笔记（内参/外参/时间外参）", tags: ["智驾"], key: false, done: false },
-            { id: "t22", text: "D：采标质控规则 v0 + Corner Case 与现有质检对应", tags: ["智驾", "质控"], key: true, done: false },
-            { id: "t23", text: "E：深城交数据闭环岗对口简历 + 投递/面试（可演示作品）", tags: ["投递"], key: true, done: false }
+            { id: "t22", text: "D：采标质控规则 v0 + Corner Case 与现有质检对应", tags: ["智驾", "质控"], key: true, done: false }
           ]
         },
         {
@@ -1249,11 +1251,11 @@
           period: "暂缓 · 原计划 2027.01",
           collapsed: true,
           tasks: [
-            { id: "t6", text: "MinIO (S3) + PostgreSQL 搭轻量多模态数据资产目录", tags: ["平台能力"], key: true, done: false },
-            { id: "t7", text: "实现数据版本管理与血缘追踪（原始→清洗→训练子集）", tags: ["可复现"], key: false, done: false },
-            { id: "t8", text: "接入开源 VLM（Qwen-VL）做视频自动语义切分与质量打分", tags: ["AI原生"], key: true, done: false },
-            { id: "t9", text: "搭建轻量 Web 筛选看板（Streamlit/Gradio）", tags: ["可视化"], key: false, done: false },
-            { id: "t10", text: "跑通“脏数据 vs 质检数据”微调策略模型消融实验并量化提升", tags: ["效果闭环"], key: true, done: false }
+            { id: "t7", text: "（阶段二第 1 步）数据版本与血缘：原始→清洗→训练子集", tags: ["可复现"], key: false, done: false },
+            { id: "t10", text: "（阶段二第 2 步）脏数据 vs 质检数据的效果对照，写出一个提升数字", tags: ["效果闭环"], key: true, done: false },
+            { id: "t8", text: "（阶段二第 3 步）用公开样例说明自动标注为何可信，不铺 VLM 产线", tags: ["AI原生"], key: true, done: false },
+            { id: "t6", text: "（阶段二第 4 步，后置）MinIO + PostgreSQL 资产目录，版本清单完成后再做", tags: ["平台能力"], key: true, done: false },
+            { id: "t9", text: "轻量 Web 筛选看板：data_qc 的 Streamlit 已交付", tags: ["可视化"], key: false, done: false }
           ]
         },
         {
@@ -1417,16 +1419,24 @@
           phase.tasks.forEach(function (t) {
             if (t && t.id) taskById[t.id] = t;
           });
-          def.tasks.forEach(function (dt, tIdx) {
+          var defIds = {};
+          var ordered = [];
+          def.tasks.forEach(function (dt) {
+            defIds[dt.id] = true;
             var task = taskById[dt.id];
             if (!task) {
-              phase.tasks.splice(Math.min(tIdx, phase.tasks.length), 0, JSON.parse(JSON.stringify(dt)));
+              ordered.push(JSON.parse(JSON.stringify(dt)));
               return;
             }
             if (dt.text) task.text = dt.text;
             if (dt.tags) task.tags = dt.tags.slice();
             if (typeof dt.key === "boolean") task.key = dt.key;
+            ordered.push(task);
           });
+          phase.tasks.forEach(function (t) {
+            if (t && (!t.id || !defIds[t.id])) ordered.push(t);
+          });
+          phase.tasks = ordered;
         });
       }
 
